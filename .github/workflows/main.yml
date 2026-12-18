@@ -45,7 +45,7 @@ jobs:
         path: build/Release/physics.exe
         if-no-files-found: error
 
-build-linux:
+  build-linux:
     name: Build on Linux | Linux 构建 | Сборка под Linux
     # ubuntu-22.04 фиксирует версии пакетов (SFML 2.5.1),
     # поэтому сборка не зависит от того, что успели обновить в ubuntu-latest.
