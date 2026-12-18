@@ -45,24 +45,28 @@ jobs:
         path: build/Release/physics.exe
         if-no-files-found: error
 
-  build-linux:
-    name: Build on Linux | Linux 构建 | Сборка под Linux
-    runs-on: ubuntu-latest
+  build-macos:
+    name: Build on macOS | macOS 构建 | Сборка под macOS
+    runs-on: macos-latest
 
     steps:
     - name: Checkout code | 拉取代码 | Получение кода
       uses: actions/checkout@v4
 
-    - name: Install dependencies | 安装依赖 | Установка зависимостей
+    - name: Show toolchain | 工具链版本 | Версии инструментов
       run: |
-        sudo apt-get update
-        sudo apt-get install -y libsfml-dev
+        sw_vers
+        uname -m
+        cmake --version
+        clang --version
 
     - name: Configure CMake | 配置 CMake | Конфигурация CMake
+      # SFML в системе нет, поэтому CMakeLists.txt сам скачает и соберёт
+      # SFML 2.6.x через FetchContent (это занимает несколько минут).
       run: cmake -B build -DCMAKE_BUILD_TYPE=Release
 
     - name: Build project | 编译项目 | Сборка проекта
-      run: cmake --build build --config Release
+      run: cmake --build build --config Release --parallel 3
 
     - name: Test build artifacts | 检查构建结果 | Проверка результата сборки
       run: |
@@ -72,6 +76,6 @@ jobs:
     - name: Upload artifacts | 上传构建产物 | Загрузка артефактов
       uses: actions/upload-artifact@v4
       with:
-        name: physics-linux
+        name: physics-macos
         path: build/physics
         if-no-files-found: error
