@@ -5,28 +5,39 @@ on:
     branches: [ main, develop ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:        # 允许在 Actions 页面手动点 "Run workflow"
 
 jobs:
   build-windows:
     name: Build on Windows | Windows 构建 | Сборка под Windows
-    runs-on: windows-latest
-    
+    # С июня 2026 windows-latest — это образ с Visual Studio 2026:
+    # генератора "Visual Studio 17 2022" там больше нет.
+    # windows-2022 — официальный образ, в котором VS 2022 остаётся.
+    runs-on: windows-2022
+
     steps:
     - name: Checkout code | 拉取代码 | Получение кода
       uses: actions/checkout@v4
-    
+
+    - name: Show toolchain | 工具链版本 | Версии инструментов
+      shell: pwsh
+      run: |
+        cmake --version
+        & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property displayName
+
     - name: Configure CMake | 配置 CMake | Конфигурация CMake
-      run: cmake -B build -G "Visual Studio 17 2022" -DCMAKE_BUILD_TYPE=Release
-    
+      # Без -G: CMake сам выберет генератор установленной версии Visual Studio
+      run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
     - name: Build project | 编译项目 | Сборка проекта
       run: cmake --build build --config Release
-    
+
     - name: Test build artifacts | 检查构建结果 | Проверка результата сборки
       shell: cmd
       run: |
         dir build\Release\
         if not exist build\Release\physics.exe (echo Binary not found! && exit 1)
-    
+
     - name: Upload artifacts | 上传构建产物 | Загрузка артефактов
       uses: actions/upload-artifact@v4
       with:
@@ -37,27 +48,27 @@ jobs:
   build-linux:
     name: Build on Linux | Linux 构建 | Сборка под Linux
     runs-on: ubuntu-latest
-    
+
     steps:
     - name: Checkout code | 拉取代码 | Получение кода
       uses: actions/checkout@v4
-    
+
     - name: Install dependencies | 安装依赖 | Установка зависимостей
       run: |
         sudo apt-get update
         sudo apt-get install -y libsfml-dev
-    
+
     - name: Configure CMake | 配置 CMake | Конфигурация CMake
       run: cmake -B build -DCMAKE_BUILD_TYPE=Release
-    
+
     - name: Build project | 编译项目 | Сборка проекта
       run: cmake --build build --config Release
-    
+
     - name: Test build artifacts | 检查构建结果 | Проверка результата сборки
       run: |
         ls -la build/
         test -f build/physics || (echo "Binary not found!" && exit 1)
-    
+
     - name: Upload artifacts | 上传构建产物 | Загрузка артефактов
       uses: actions/upload-artifact@v4
       with:
